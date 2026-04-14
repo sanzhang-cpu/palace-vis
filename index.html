@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中国历代皇宫文化多页交互系统</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=Noto+Sans+SC:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/china.js"></script>
+</head>
+<body>
+
+<div class="app-container">
+  <section class="page active" id="homePage">
+    <div class="royal-watermark"></div>
+    <div class="center-title-box">
+      <h1 class="ink-title">中国历代皇宫文化</h1>
+      <p class="ink-subtitle">千年传承 · 盛世华章</p>
+    </div>
+    
+    <button class="nav-btn top-left" onclick="switchPage('dataPage')">
+      <img src="assets/icons/data-icon.png" alt="数据" class="icon-img">
+      <span class="text">综合数据</span>
+    </button>
+    
+    <button class="nav-btn top-right" onclick="switchPage('geoPage')">
+      <img src="assets/icons/geo-icon.png" alt="地理" class="icon-img">
+      <span class="text">地理分布</span>
+    </button>
+    
+    <button class="nav-btn bottom-left" onclick="switchPage('culturePage')">
+      <img src="assets/icons/culture-icon.png" alt="文化" class="icon-img">
+      <span class="text">功能与文化</span>
+    </button>
+    
+    <button class="nav-btn bottom-right" onclick="switchPage('timelinePage')">
+      <img src="assets/icons/timeline-icon.png" alt="时间轴" class="icon-img">
+      <span class="text">历代卷轴</span>
+    </button>
+  </section>
+
+  <section class="page sub-page" id="dataPage">
+    <button class="back-btn" onclick="switchPage('homePage')">← 返回水墨卷首</button>
+    <h2 class="page-title">综合数据</h2>
+    <div class="data-grid">
+      <div class="card"><div id="chart-area" class="echart-box"></div></div>
+      <div class="card"><div id="chart-axis" class="echart-box"></div></div>
+      <div class="card"><div id="chart-kings" class="echart-box"></div></div>
+      <div class="card"><div id="chart-build" class="echart-box"></div></div>
+    </div>
+  </section>
+
+  <section class="page sub-page" id="geoPage">
+    <button class="back-btn" onclick="switchPage('homePage')">← 返回水墨卷首</button>
+    <h2 class="page-title">历代宫殿建筑群地理分布</h2>
+    <div class="geo-layout">
+      <div id="china-map-container" class="map-container"></div>
+      <div id="geo-info-panel" class="info-panel">
+        <h3 id="geo-region-name" style="color: var(--gold); font-size: 1.5rem; margin-bottom: 15px;">请点击地图上的高亮省份</h3>
+        <p id="geo-palaces-list" class="palace-list">悬浮或点击高亮区域，探索历史遗迹...</p>
+        <div id="geo-note" class="geo-note"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page sub-page scrollable" id="culturePage">
+    <div class="sub-page-inner">
+      <button class="back-btn" onclick="switchPage('homePage')">← 返回水墨卷首</button>
+      <h2 class="page-title">功能分区与文化沿袭</h2>
+      <p class="ink-subtitle" style="margin-bottom: 30px; opacity: 0.8;">建筑是凝固的历史，空间是秩序的具象</p>
+
+      <div class="card func-card" style="margin-bottom: 40px;">
+        <h3 class="card-title" style="color: var(--gold); margin-bottom: 15px;">🏮 皇宫功能分区占比演变</h3>
+        <div id="chart-func" class="echart-box" style="height: 350px;"></div>
+      </div>
+
+      <h3 class="card-title" style="color: var(--gold); border-bottom: 1px solid rgba(166,124,0,0.2); padding-bottom: 10px;">🏛️ 核心文化沿袭</h3>
+      <div class="culture-corridor" id="culture-corridor">
+        </div>
+    </div>
+  </section>
+
+  <section class="page sub-page" id="timelinePage">
+    <button class="back-btn" onclick="switchPage('homePage')">← 返回水墨卷首</button>
+    <h2 class="page-title">历代宫殿建筑群时间卷轴</h2>
+    <p class="ink-subtitle" style="margin-bottom: 15px; opacity: 0.8;">← 鼠标按住拖拽卷轴 · 悬浮节点唤醒画卷 · 点击查看详情 →</p>
+    
+    <div class="timeline-stage" id="tl-stage">
+      <img id="tl-stage-img" src="" alt="历史画卷" class="stage-img">
+      <div id="tl-stage-default" class="stage-default-text">一朝步入画卷 · 一日梦回千年</div>
+      <div id="tl-stage-info" class="stage-info hidden">
+        <h3 id="tl-stage-title" class="stage-title"></h3>
+        <p id="tl-stage-desc" class="stage-desc"></p>
+      </div>
+    </div>
+
+    <div class="timeline-container">
+      <div class="tl-progress-bg"><div class="tl-progress-fill" id="tl-progress"></div></div>
+      <div class="timeline-scroll-wrap" id="tl-wrap">
+        <div class="timeline-track" id="tl-track">
+          <div class="track-line"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div> <div class="detail-overlay" id="detail-overlay">
+  <div class="detail-panel">
+    <button class="close-btn" onclick="closeDetail()">✕</button>
+    <div class="detail-header">
+      <span class="d-era" id="d-era"></span>
+      <h2 class="d-title" id="d-title"></h2>
+      <p class="d-period" id="d-period"></p>
+    </div>
+    <div class="detail-body">
+      <div class="d-intro" id="d-intro"></div>
+      <div class="d-stats-grid" id="d-stats"></div>
+      <div class="d-tech" id="d-tech">
+        <h4 style="color: var(--gold); margin-bottom: 8px;">技术与理念突破</h4>
+        <p id="d-tech-text"></p>
+        <div id="d-tags" class="d-tags-wrap"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchPage(targetId) {
+  const pages = document.querySelectorAll('.page');
+  pages.forEach(page => {
+    page.classList.remove('active');
+    page.classList.add('hidden');
+  });
+  
+  const target = document.getElementById(targetId);
+  target.classList.remove('hidden');
+  void target.offsetWidth; 
+  target.classList.add('active');
+
+  setTimeout(() => {
+    if (targetId === 'geoPage' && typeof initMap === 'function') {
+      initMap();
+      if (typeof mapChartInstance !== 'undefined' && mapChartInstance) mapChartInstance.resize();
+    }
+    if (targetId === 'dataPage' && typeof initCharts === 'function') {
+      initCharts();
+    }
+    if (targetId === 'culturePage' && typeof initCulture === 'function') {
+      initCulture();
+    }
+    // 【新增】时间卷轴初始化
+    if (targetId === 'timelinePage' && typeof initTimeline === 'function') {
+      initTimeline();
+    }
+  }, 650); 
+}
+</script>
+<script src="./js/map.js"></script>
+<script src="./js/charts.js"></script>
+<script src="./js/culture.js"></script>
+<script src="./js/timeline.js"></script>
+</body>
+</html>
